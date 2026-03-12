@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ShopKart Database Viewer</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .data-box { background: #f5f5f5; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .user { background: #e8f5e9; padding: 10px; margin: 5px 0; border-radius: 3px; }
+        .current-user { background: #fff3e0; padding: 10px; margin: 5px 0; border-radius: 3px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        .clear-btn { background: #dc3545; }
+        .clear-btn:hover { background: #c82333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗄️ ShopKart Database Viewer</h1>
+        <p>This shows all your stored user data in the browser's localStorage database.</p>
+        
+        <div class="data-box">
+            <h3>📊 Current User Session:</h3>
+            <div id="currentUser"></div>
+        </div>
+        
+        <div class="data-box">
+            <h3>👥 All Registered Users:</h3>
+            <div id="allUsers"></div>
+        </div>
+        
+        <div class="data-box">
+            <h3>🛠️ Database Actions:</h3>
+            <button onclick="refreshData()">🔄 Refresh Data</button>
+            <button onclick="clearCurrentUser()">🚪 Logout Current User</button>
+            <button onclick="clearAllData()" class="clear-btn">🗑️ Clear All Data</button>
+        </div>
+    </div>
+
+    <script>
+        function displayCurrentUser() {
+            const currentUser = localStorage.getItem('supabase_current_user');
+            const div = document.getElementById('currentUser');
+            
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                div.innerHTML = `
+                    <div class="current-user">
+                        <strong>✅ Logged in as:</strong><br>
+                        📧 Email: ${user.email}<br>
+                        👤 Name: ${user.name}<br>
+                        📱 Phone: ${user.phone || 'Not provided'}<br>
+                        🏠 Address: ${user.address || 'Not provided'}<br>
+                        🆔 ID: ${user.id}
+                    </div>
+                `;
+            } else {
+                div.innerHTML = '<div class="current-user">❌ No user currently logged in</div>';
+            }
+        }
+        
+        function displayAllUsers() {
+            const users = localStorage.getItem('supabase_users');
+            const div = document.getElementById('allUsers');
+            
+            if (users) {
+                const userList = JSON.parse(users);
+                if (userList.length > 0) {
+                    div.innerHTML = userList.map((user, index) => `
+                        <div class="user">
+                            <strong>User ${index + 1}:</strong><br>
+                            📧 Email: ${user.email}<br>
+                            👤 Name: ${user.name}<br>
+                            🔑 Password: ${user.password}<br>
+                            📱 Phone: ${user.phone}<br>
+                            🏠 Address: ${user.address}<br>
+                            📅 Created: ${new Date(user.created_at).toLocaleString()}<br>
+                            🆔 ID: ${user.id}
+                        </div>
+                    `).join('');
+                } else {
+                    div.innerHTML = '<div class="user">📝 No users registered yet</div>';
+                }
+            } else {
+                div.innerHTML = '<div class="user">📝 No users registered yet</div>';
+            }
+        }
+        
+        function refreshData() {
+            displayCurrentUser();
+            displayAllUsers();
+        }
+        
+        function clearCurrentUser() {
+            localStorage.removeItem('supabase_current_user');
+            alert('🚪 Current user logged out');
+            refreshData();
+        }
+        
+        function clearAllData() {
+            if (confirm('⚠️ Are you sure you want to delete ALL user data? This cannot be undone!')) {
+                localStorage.removeItem('supabase_users');
+                localStorage.removeItem('supabase_current_user');
+                alert('🗑️ All data cleared');
+                refreshData();
+            }
+        }
+        
+        // Load data on page load
+        refreshData();
+    </script>
+</body>
+</html>
